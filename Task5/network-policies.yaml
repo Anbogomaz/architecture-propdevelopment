@@ -1,0 +1,81 @@
+# network_policies.yaml
+
+# Политика №1: ЗАПРЕТИТЬ весь трафик (входящий и исходящий) по умолчанию.
+# Это создаёт безопасную среду, где разрешены только явно указанные соединения.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {} # Применяем ко всем подам
+  policyTypes:
+  - Ingress
+  - Egress
+---
+# Политика №2: Разрешает подам front-end отправлять трафик (egress) на back-end-api.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-backend-egress
+spec:
+  podSelector:
+    matchLabels:
+      role: front-end
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          role: back-end-api
+---
+# Политика №3: Разрешает подам back-end-api принимать трафик (ingress) от front-end.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-backend-ingress
+spec:
+  podSelector:
+    matchLabels:
+      role: back-end-api
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: front-end
+---
+# Политика №4: Разрешает подам admin-front-end отправлять трафик (egress) на admin-back-end-api.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-admin-frontend-to-admin-backend-egress
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-front-end
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          role: admin-back-end-api
+---
+# Политика №5: Разрешает подам admin-back-end-api принимать трафик (ingress) от admin-front-end.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-admin-frontend-to-admin-backend-ingress
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-back-end-api
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: admin-front-end

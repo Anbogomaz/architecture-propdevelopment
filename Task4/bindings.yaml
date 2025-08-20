@@ -1,0 +1,58 @@
+# bindings.yaml
+---
+# Привязка Role 'secret-reader' к группе 'security-specialists' в неймспейсе 'security'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: security-read-secrets-binding
+  namespace: security
+subjects:
+- kind: Group
+  name: security-specialists
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: secret-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+# Привязка ClusterRole 'cluster-monitoring-reader' к группе 'support-viewers'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: support-view-cluster-binding
+subjects:
+- kind: Group
+  name: support-viewers
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: cluster-monitoring-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+# Привязка ClusterRole 'cluster-configurator' к группе 'cluster-configurators'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: devops-configure-cluster-binding
+subjects:
+- kind: Group
+  name: cluster-configurators
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: cluster-configurator
+  apiGroup: rbac.authorization.k8s.io
+---
+# Привязка встроенной ClusterRole 'cluster-admin' к группе 'cluster-admins'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admins-cluster-admin-binding
+subjects:
+- kind: Group
+  name: cluster-admins
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: cluster-admin # Используем встроенную роль
+  apiGroup: rbac.authorization.k8s.io
